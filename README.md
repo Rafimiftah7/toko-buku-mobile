@@ -60,12 +60,8 @@ Scan QR code dengan **Expo Go** di HP.
 
 | Login | Katalog | Detail & Pesan | Pesanan Saya |
 |-------|---------|----------------|--------------|
-| ![Login](screenshots/Login.jpeg) | ![Katalog](screenshots/katalog.jpeg) | ![Pesan](screenshots/rincian pesanan.jpeg) | ![Riwayat](screenshots/riwayat pesanan.jpeg) |
+| ![Login](screenshots/Login.jpeg) | ![Katalog](screenshots/katalog.jpeg) | ![Pesan](screenshots/rincianpesanan.jpeg) | ![Riwayat](screenshots/riwayatpesanan.jpeg) |
 
-<<<<<<< HEAD
-
-=======
->>>>>>> 0b273b0 (update app dan readme)
 
 ## 🔧 Troubleshooting
 
