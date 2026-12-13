@@ -60,9 +60,12 @@ Scan QR code dengan **Expo Go** di HP.
 
 | Login | Katalog | Detail & Pesan | Pesanan Saya |
 |-------|---------|----------------|--------------|
-| ![Login](screenshots/login.png) | ![Katalog](screenshots/katalog.png) | ![Pesan](screenshots/pesan.png) | ![Riwayat](screenshots/riwayat.png) |
+| ![Login](screenshots/Login.jpeg) | ![Katalog](screenshots/katalog.jpeg) | ![Pesan](screenshots/rincian pesanan.jpeg) | ![Riwayat](screenshots/riwayat pesanan.jpeg) |
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0b273b0 (update app dan readme)
 
 ## 🔧 Troubleshooting
 
@@ -100,10 +103,6 @@ Endpoint yang dipakai (sama dengan dashboard admin):
 
 Header wajib: `Accept: application/json`, `Content-Type: application/json`, `Authorization: Bearer <token>`
 
-## 📝 Tugas (Pertemuan 12)
-- [x] Login, katalog, pencarian, filter, pemesanan, riwayat
-- [ ] **Tambahan (dinilai 20%):** Layar profil (`GET /api/me`) + konfirmasi sebelum memesan
-- Kumpulkan: repo GitHub, video demo ≤ 2 menit, tangkapan layar
 
 ## 📄 Lisensi
 MIT — bebas dipakai untuk pembelajaran.

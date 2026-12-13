@@ -1,12 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable,
+    ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform, Pressable,
   RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
  
 // GANTI dengan alamat dari cloudflared, diakhiri /api
-const API = 'https://graduate-comprehensive-diagnosis-basic.trycloudflare.com/api';
+const API = 'https://networks-valuable-mitchell-link.trycloudflare.com/api';
+const BASE = API.replace(/\/api$/, '');   // untuk alamat gambar sampul
  
 // ===================================================================
 // Warna (senada dengan dashboard admin)
@@ -175,17 +176,28 @@ function Katalog({ token, onOrdered }) {
   const [selected, setSelected] = useState(null);
  
   const load = useCallback(async () => {
+    const params = ['per_page=100'];
+    if (search.trim()) params.push('search=' + encodeURIComponent(search.trim()));
+    if (category) params.push('category_id=' + category);
     try {
-      const [b, c] = await Promise.all([request('/books', token), request('/categories', token)]);
+      const [b, c] = await Promise.all([
+        request('/books?' + params.join('&'), token),
+        request('/categories', token),
+      ]);
       setBooks(b.data);
       setCategories(c.data);
       setError('');
     } catch (e) {
       setError(e.message);
     }
-  }, [token]);
+  }, [token, search, category]);
  
-  useEffect(() => { load().finally(() => setLoading(false)); }, [load]);
+  // tunggu 400 ms setelah berhenti mengetik, supaya API tidak dipanggil di setiap huruf
+  useEffect(() => {
+    const timer = setTimeout(() => { load().finally(() => setLoading(false)); }, 400);
+    return () => clearTimeout(timer);
+  }, [load]);
+
  
   async function refresh() {
     setRefreshing(true);
@@ -193,12 +205,6 @@ function Katalog({ token, onOrdered }) {
     setRefreshing(false);
   }
  
-  const shown = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return books.filter((b) =>
-      (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) &&
-      (!category || b.category?.id === category));
-  }, [books, search, category]);
  
   if (loading) return <Center><ActivityIndicator color={C.primary} size="large" /></Center>;
  
@@ -218,7 +224,7 @@ function Katalog({ token, onOrdered }) {
       </ScrollView>
       {error ? <Text style={[s.errorBox, s.mx]}>{error}</Text> : null}
       <FlatList
-        data={shown}
+        data={books}
         keyExtractor={(b) => String(b.id)}
         contentContainerStyle={s.listPad}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[C.primary]} tintColor={C.primary} />}
@@ -239,7 +245,10 @@ function BookCard({ book, onPress }) {
   const habis = book.stock <= 0;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && s.pressed]}>
-      <View style={s.cover}><Text style={s.coverText}>{inisial(book.title)}</Text></View>
+         {book.cover_url
+        ? <Image source={{ uri: BASE + book.cover_url }} style={s.cover} />
+        : <View style={s.cover}><Text style={s.coverText}>{inisial(book.title)}</Text></View>}
+
       <View style={s.flex}>
         <Text style={s.cardTitle} numberOfLines={2}>{book.title}</Text>
         <Text style={s.muted} numberOfLines={1}>{book.author}</Text>
@@ -345,6 +354,23 @@ function Pesanan({ token }) {
     await load();
     setRefreshing(false);
   }
+
+  function cancel(order) {
+    Alert.alert('Batalkan pesanan?', order.book ? order.book.title : '', [
+      { text: 'Tidak', style: 'cancel' },
+      {
+        text: 'Batalkan', style: 'destructive', onPress: async () => {
+          try {
+            await request('/orders/' + order.id + '/cancel', token, { method: 'POST' });
+            load();
+          } catch (e) {
+            Alert.alert('Gagal membatalkan', e.message);   // contoh: 409 bila sudah diproses
+          }
+        },
+      },
+    ]);
+  }
+
  
   if (loading) return <Center><ActivityIndicator color={C.primary} size="large" /></Center>;
  
@@ -370,6 +396,12 @@ function Pesanan({ token }) {
                 <Text style={s.muted}>{item.quantity} buku</Text>
                 <Text style={s.price}>{rupiah(item.total_price)}</Text>
               </View>
+              {item.status === 'pending' ? (
+                <Pressable onPress={() => cancel(item)} style={({ pressed }) => [s.cancelBtn, pressed && s.pressed]}>
+                  <Text style={s.cancelText}>Batalkan pesanan</Text>
+                </Pressable>
+              ) : null}
+
             </View>
           </View>
         );
@@ -505,6 +537,12 @@ const s = StyleSheet.create({
   cardTitle: { color: C.text, fontWeight: '700', fontSize: 15, marginVertical: 2 },
   cardFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   price: { color: C.text, fontWeight: '700' },
+  cancelBtn: {
+    marginTop: 10, borderRadius: 10, paddingVertical: 9, alignItems: 'center',
+    borderColor: C.danger + '66', borderWidth: 1,
+  },
+  cancelText: { color: C.danger, fontWeight: '700' },
+
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   badgeText: { fontSize: 12, fontWeight: '700' },
  
