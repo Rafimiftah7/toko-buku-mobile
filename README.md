@@ -62,7 +62,7 @@ Scan QR code dengan **Expo Go** di HP.
 |-------|---------|----------------|--------------|
 | ![Login](screenshots/login.png) | ![Katalog](screenshots/katalog.png) | ![Pesan](screenshots/pesan.png) | ![Riwayat](screenshots/riwayat.png) |
 
-> **Tambahkan screenshot Anda di folder `screenshots/`** lalu commit.
+
 
 ## 🔧 Troubleshooting
 
